@@ -1,28 +1,29 @@
-# Core Dependencies
-opencv-python-headless>=4.8.0  # Use headless for cloud deployment
-mediapipe>=0.10.0
-scikit-learn>=1.3.0
-numpy>=1.24.0,<2.0.0  # Pin to 1.x for better compatibility
-pandas>=2.0.0
-joblib>=1.3.0
+# CommuniGate ISL - Dependencies
+# Cross-platform: works on macOS (Intel & Apple Silicon), Windows, Linux
 
-# Deep Learning (for sequence recognition)
-# Apple Silicon (M1/M2/M3) optimized packages - preferred for macOS
-# Use `tensorflow-macos` + `tensorflow-metal` on Apple Silicon for GPU acceleration.
-# If you need cross-platform CPU-only wheel on Windows, switch back to `tensorflow-cpu`.
-tensorflow-macos>=2.15.0
-tensorflow-metal>=0.8.0
-protobuf<4.0.0,>=3.20.0  # Ensure compatibility with mediapipe
+# ── Core ─────────────────────────────────────────────────────────────
+opencv-python>=4.8.0       # Camera + display (NOT headless -- we need GUI)
+mediapipe>=0.10.0          # Hand landmark detection
+numpy>=1.24.0,<2.0.0      # Pin to 1.x for TF / mediapipe compat
+scikit-learn>=1.3.0        # StandardScaler (training only, not used at inference)
 
-# UI Framework
-streamlit>=1.28.0
+# ── Deep Learning ────────────────────────────────────────────────────
+# TensorFlow: use the right package for your platform.
+#
+#   pip install tensorflow          # Windows / Linux (CPU or GPU)
+#   pip install tensorflow-macos    # macOS Apple Silicon
+#   pip install tensorflow-metal    # macOS Apple Silicon GPU acceleration (optional)
+#
+# We list the generic package here; override on Apple Silicon if needed.
+tensorflow>=2.15.0
 
-# Utilities
-pillow>=10.0.0  # For image handling
+# ── Data Collection (optional) ───────────────────────────────────────
+tqdm>=4.60.0               # Progress bars for video processing
 
-# Note: Removed heavy packages not needed for deployment:
-# - PyTorch/transformers (not used in main app)
-# - pyttsx3 (text-to-speech, optional, causes issues in cloud)
-# - pyinstaller (only needed for local exe building)
-# - Development tools (pytest, black, flake8)
-# - Visualization (matplotlib, seaborn) if not used in app
+# ── Notes ────────────────────────────────────────────────────────────
+# Removed: streamlit, pandas, joblib, pillow, protobuf pin, tensorflow-macos,
+#           tensorflow-metal, pytorch/transformers, pyttsx3
+#
+# Apple Silicon users:
+#   pip install tensorflow-macos tensorflow-metal
+#   (instead of the generic tensorflow line above)
