@@ -1,0 +1,12 @@
+{
+  "sequence_length": 90,
+  "features_per_frame": 126,
+  "phrases": [
+    "Hi my name is Reet",
+    "How are you",
+    "I am from Delhi",
+    "I like coffee",
+    "What do you like"
+  ],
+  "augmentation_factor": 3
+}
