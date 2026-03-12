@@ -1,220 +1,250 @@
-# CommuniGate_ISL
+# CommuniGate ISL - Setup & Deployment Guide
 
-**Indian Sign Language Recognition System** - A desktop MVP application for recognizing fixed ISL phrases using temporal sequence recognition.
+**Indian Sign Language Recognition using Temporal Sequence Analysis**
 
-## 📖 Overview
+## Quick Start (New Machine)
 
-CommuniGate_ISL is an academic project that uses **temporal sequence recognition** with LSTM neural networks to recognize **4 fixed Indian Sign Language phrases**. The system processes video sequences to understand multi-word phrases where each word has its own sign performed over time.
+### Prerequisites
+- **Python 3.11+** (required for MediaPipe)
+- **Git** (to clone the repo)
+- **Webcam** (for inference)
+- Supported OS: **macOS** (Intel/Apple Silicon), **Windows**, **Linux**
 
-## 🎯 Recognized Phrases
+### Step 1: Clone & Setup
 
+```bash
+# Clone repository
+git clone <your-repo-url>
+cd CommuniGate_ISL
+
+# Create Python 3.11 virtual environment
+python3.11 -m venv .venv
+
+# Activate virtual environment
+source .venv/bin/activate          # macOS/Linux
+# or
+.venv\Scripts\activate             # Windows
+```
+
+### Step 2: Install Dependencies
+
+```bash
+pip install --upgrade pip
+
+# Install requirements
+pip install -r requirements.txt
+```
+
+**⚠️ macOS Apple Silicon users:** Replace `tensorflow` in requirements with:
+```bash
+pip install tensorflow-macos tensorflow-metal
+```
+
+### Step 3: Download Pre-trained Model
+
+If you already trained a model on your main machine, copy these files to the new machine:
+
+```
+models/saved/
+├── lstm_model.keras       # The trained LSTM model
+├── scaler.npz             # Feature scaling parameters (version-independent)
+└── phrase_mapping.json    # Maps class IDs to phrase strings
+```
+
+Place these in `models/saved/` on the new machine.
+
+### Step 4: Run Inference
+
+```bash
+python run.py
+```
+
+**Controls:**
+- **SPACE** — Start/stop recording a gesture sequence
+- **C** — Clear buffer & prediction
+- **Q** — Quit
+
+---
+
+## Full Workflow (Train + Inference)
+
+If you want to train on the new machine instead:
+
+### Option A: From Live Camera
+
+```bash
+# Collect training data (90 frames per sample, SPACE to capture)
+python src/data_collection/collect_sequences.py
+
+# Train model (this will save scaler.npz + lstm_model.keras)
+python src/training/train_sequence_model.py
+
+# Run inference
+python run.py
+```
+
+### Option B: From Pre-recorded Videos
+
+If you have MP4 videos from multiple people:
+
+```bash
+# 1. Organize videos:
+mkdir -p data/videos/phrase_{0,1,2,3,4}
+
+# 2. Place videos in folders:
+# data/videos/phrase_0/person1_video1.mp4
+# data/videos/phrase_0/person2_video1.mp4
+# etc...
+
+# 3. Extract landmarks from videos (batch processing)
+python src/data_collection/process_videos.py
+
+# 4. Train model
+python src/training/train_sequence_model.py
+
+# 5. Run inference
+python run.py
+```
+
+---
+
+## Recognized Phrases
+
+The model recognizes these 5 ISL phrases:
 1. "Hi my name is Reet"
 2. "How are you"
 3. "I am from Delhi"
 4. "I like coffee"
 5. "What do you like"
 
-## 🛠 Tech Stack
+---
 
-- **Python 3.11** (Required for Mediapipe compatibility)
-- **OpenCV** - Video processing and frame extraction
-- **Mediapipe** - Hand landmark detection
-- **TensorFlow/Keras** - LSTM neural network for sequence classification
-- **Streamlit** - User interface
-- **pyttsx3** - Text-to-speech (optional)
-- **PyInstaller** - Desktop application packaging
-
-## 🧠 How It Works
-
-Unlike static gesture recognition, this system uses **temporal sequence analysis**:
-
-1. **Video Input**: 2-3 second video clips of ISL phrases
-2. **Frame Processing**: Extract hand landmarks from each frame (~60 frames)
-3. **Sequence Formation**: Create temporal sequences (60 frames × 126 features)
-4. **LSTM Classification**: Bidirectional LSTM learns temporal patterns
-5. **Phrase Prediction**: Outputs recognized phrase with confidence
-
-This approach properly handles **multi-word phrases** where each word is signed sequentially.
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 CommuniGate_ISL/
-├── data/
-│   ├── videos/           # Raw MP4 video files
-│   │   ├── phrase_0/     # Videos for phrase 0
-│   │   ├── phrase_1/     # Videos for phrase 1
-│   │   ├── phrase_2/     # Videos for phrase 2
-│   │   └── phrase_3/     # Videos for phrase 3
-│   └── sequences/        # Processed landmark sequences
-│       ├── phrase_0/     # .npy files with landmark sequences
-│       ├── phrase_1/
-│       ├── phrase_2/
-│       └── phrase_3/
-├── models/
-│   └── saved/            # Trained LSTM models
+├── run.py                              # Main app (entry point)
+├── requirements.txt                    # Dependencies
+├── README.md                           # This file
+│
 ├── src/
-│   ├── data_collection/
-│   │   ├── test_camera.py           # Test webcam
-│   │   ├── test_mediapipe.py        # Test hand detection
-│   │   ├── collect_sequences.py     # Live webcam collection
-│   │   └── process_videos.py        # Process pre-recorded MP4s ⭐ NEW
 │   ├── training/
-│   │   └── train_sequence_model.py  # LSTM training
+│   │   └── train_sequence_model.py    # Train LSTM model
 │   ├── prediction/
-│   │   └── predictor.py
+│   │   └── sequence_predictor.py      # Inference engine
+│   ├── data_collection/
+│   │   ├── collect_sequences.py       # Live camera collection
+│   │   └── process_videos.py          # Batch video processing
 │   └── ui/
-│       └── app.py
-├── requirements.txt
-├── ROADMAP.md
-└── README.md
-```
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **Python 3.11** (Required for Mediapipe compatibility)
-- pip (Python package manager)
-- macOS, Windows, or Linux
-- **Pre-recorded MP4 videos** OR webcam for live data collection
-
-### Installation
-
-#### 1. Install Python 3.11
-```bash
-# macOS (Homebrew)
-brew install python@3.11
-
-# or use pyenv
-brew install pyenv
-pyenv install 3.11.9
-```
-
-#### 2. Setup Project
-```bash
-git clone <repository-url>
-cd CommuniGate_ISL
-
-# Create virtual environment with Python 3.11
-python3.11 -m venv .venv
-
-# Activate
-source .venv/bin/activate  # macOS/Linux
-# or
-.venv\Scripts\activate  # Windows
-```
-
-#### 3. Install Dependencies
-```bash
-pip install --upgrade pip
-pip install -r requirements.txt
-pip install mediapipe
-```
-
-#### 4. Verify Installation
-```bash
-python src/data_collection/test_camera.py
-python src/data_collection/test_mediapipe.py
-```
-
-## 📊 Workflow
-
-### Option A: Using Pre-recorded MP4 Videos (Recommended for Multiple Contributors)
-
-**Perfect for your use case with 5 people recording 10 videos each!**
-
-#### 1. Organize Video Files
-```bash
-# Create directory structure
-mkdir -p data/videos/phrase_{0,1,2,3}
-
-# Place videos in appropriate folders:
-# data/videos/phrase_0/person1_take1.mp4
-# data/videos/phrase_0/person1_take2.mp4
-# ... (10 videos per person, 5 people = 50 videos per phrase)
-```
-
-#### 2. Process Videos to Extract Sequences
-```bash
-python src/data_collection/process_videos.py
-```
-This will:
-- Read all MP4 files from `data/videos/`
-- Extract hand landmarks from each frame
-- Save as sequence arrays in `data/sequences/`
-
-#### 3. Train LSTM Model
-```bash
-python src/training/train_sequence_model.py
-```
-
-#### 4. Run Live Recognition
-```bash
-streamlit run src/ui/app.py
+│       └── assets/                    # Icons/logos
+│
+├── data/
+│   ├── sequences/                     # Training data (.npy files)
+│   │   ├── phrase_0/
+│   │   ├── phrase_1/
+│   │   ├── phrase_2/
+│   │   ├── phrase_3/
+│   │   └── phrase_4/
+│   └── videos/                        # (Optional) Raw MP4 files
+│
+└── models/
+    └── saved/
+        ├── lstm_model.keras           # Trained model
+        ├── scaler.npz                 # Scaling parameters
+        ├── phrase_mapping.json        # Class ID → phrase string
+        └── training_config.json       # Training hyperparameters
 ```
 
 ---
 
-### Option B: Live Webcam Collection
+## How It Works
 
-If you want to collect data directly:
+1. **Gesture Detection**: MediaPipe extracts hand landmarks from camera frames
+2. **Sequence Buffering**: Collects 90 consecutive frames (3 seconds at 30fps)
+3. **Feature Scaling**: Normalizes landmarks to zero-mean unit-variance
+4. **LSTM Classification**: Bidirectional LSTM predicts the phrase from the temporal sequence
+5. **Confidence Gating**: Only accepts predictions above 70% confidence
+
+---
+
+## Troubleshooting
+
+### Camera Won't Open
+- Check camera permissions (macOS may need to grant access)
+- Try `python run.py --camera 1` (different camera index)
+- On Windows, ensure no other app is using the camera
+
+### "Model not found" error
+- Ensure `models/saved/` contains `lstm_model.keras`, `scaler.npz`, `phrase_mapping.json`
+- Run training first: `python src/training/train_sequence_model.py`
+
+### Slow performance on Windows
+- `run.py` uses DirectShow camera backend (faster than MSMF)
+- Reduce camera resolution: `python run.py --width 480`
+- Close other GPU-heavy applications
+
+### Hand detection not working
+- Ensure good lighting (no harsh shadows on hands)
+- Position hands clearly in front of camera
+- Try getting closer to camera (detection range ~1-2 meters)
+
+---
+
+## Advanced Usage
+
+### Custom Camera Settings
 ```bash
-python src/data_collection/collect_sequences.py
+python run.py --camera 0 --width 800
+```
+
+### Training with Data Augmentation
+The training script automatically applies:
+- Gaussian noise (simulates camera jitter)
+- Temporal warping (variable signing speed)
+- Coordinate scaling (distance from camera)
+
+This 3x augmentation factor is applied during training.
+
+### Inspecting Model Architecture
+```python
+from tensorflow.keras.models import load_model
+model = load_model("models/saved/lstm_model.keras")
+model.summary()
 ```
 
 ---
 
-## 🎥 Video Recording Guidelines
+## Requirements Summary
 
-For best results when recording the MP4 videos:
+- **Python 3.11+**
+- **TensorFlow 2.15+** (or `tensorflow-macos` on Apple Silicon)
+- **MediaPipe 0.10+** (hand detection)
+- **OpenCV 4.8+** (camera + display)
+- **scikit-learn 1.3+** (feature scaling)
+- **NumPy 1.24-1.x** (numerical computing)
+- **tqdm 4.60+** (progress bars for batch processing)
 
-- **Duration**: 2-4 seconds per video
-- **Format**: MP4, MOV, or AVI
-- **Frame Rate**: 30 fps (standard)
-- **Lighting**: Good, even lighting
-- **Background**: Plain background preferred
-- **Camera Position**: Front-facing, waist-up view
-- **Hand Visibility**: Both hands clearly visible
-- **Signing**: Perform all signs in the phrase naturally and sequentially
-
-**Example naming convention:**
-```
-phrase_0/person1_video01.mp4
-phrase_0/person1_video02.mp4
-...
-phrase_0/person5_video10.mp4
-```
-
-## 📖 Documentation
-
-- **ROADMAP.md** - Development phases and timeline
-- **VIDEO_PROCESSING_GUIDE.md** - Detailed guide for processing MP4 files
-
-## 🧪 Testing
-
-```bash
-# Test camera
-python src/data_collection/test_camera.py
-
-# Test mediapipe
-python src/data_collection/test_mediapipe.py
-```
-
-## 📄 License
-
-This project is created for academic purposes.
-
-## 👥 Authors
-
-- Madiha Siddiqui
-
-## 🙏 Acknowledgments
-
-- Mediapipe team for hand landmark detection
-- OpenCV community
-- Streamlit framework
+All bundled in `requirements.txt`.
 
 ---
 
-**Note**: This is an MVP for demonstration and pitching purposes, not intended for production use.
+## Notes
+
+- **No internet required** after installation (except for first-time pip install)
+- **Lightweight inference** (~100ms per prediction on modern hardware)
+- **CPU-only compatible** (GPU supported but not required)
+- **Cross-platform** (macOS, Windows, Linux all tested)
+
+---
+
+## Next Steps
+
+1. **Clone the repo** on your new machine
+2. **Install dependencies** from `requirements.txt`
+3. **Copy trained model files** if available, OR
+4. **Train from scratch** using camera/videos
+5. **Run `python run.py`** to start recognizing gestures
+
+---
+
+**Questions?** Check the code comments or open an issue.
