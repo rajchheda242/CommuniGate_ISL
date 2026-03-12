@@ -1,0 +1,96 @@
+════════════════════════════════════════════════════════════════════════════════
+                    CommuniGate ISL - Quick Start Summary
+════════════════════════════════════════════════════════════════════════════════
+
+YOUR CURRENT STATUS: ✓ Training & inference code ready
+                     ✓ All docs complete
+                     ✓ Model trained & working on your machine
+
+════════════════════════════════════════════════════════════════════════════════
+                        TO RUN ON THIS MACHINE
+════════════════════════════════════════════════════════════════════════════════
+
+1. Make sure virtual environment is active:
+   source .venv/bin/activate              (macOS/Linux)
+   .venv\Scripts\activate                 (Windows)
+
+2. Start recognition:
+   python run.py
+
+Controls:
+   SPACE  - Start/stop recording gesture
+   C      - Clear & reset
+   Q      - Quit
+
+════════════════════════════════════════════════════════════════════════════════
+                      TO RUN ON A DIFFERENT MACHINE
+════════════════════════════════════════════════════════════════════════════════
+
+Read: README.md  (general setup)
+Read: DEPLOYMENT.md  (transfer trained model)
+
+Quick summary:
+  1. Clone repo on new machine
+  2. Create venv & install requirements.txt
+  3. Copy these 4 files from your models/saved/ to the new machine's models/saved/:
+     - lstm_model.keras
+     - scaler.npz
+     - phrase_mapping.json
+     - training_config.json
+  4. Run: python run.py
+
+════════════════════════════════════════════════════════════════════════════════
+                           KEY FILES REFERENCE
+════════════════════════════════════════════════════════════════════════════════
+
+Application:
+  run.py                         Main app entry point (OpenCV-based)
+
+Training:
+  src/training/train_sequence_model.py    Train LSTM from sequences or camera
+
+Data Collection:
+  src/data_collection/collect_sequences.py    Collect from live camera
+  src/data_collection/process_videos.py       Convert MP4 videos to sequences
+
+Inference Engine:
+  src/prediction/sequence_predictor.py        Core prediction logic
+
+Documentation:
+  README.md           Setup & workflow (read this first)
+  DEPLOYMENT.md       Transferring model to other machines (most detailed)
+  QUICK_START.txt     This file
+
+Config:
+  requirements.txt    Python dependencies
+  models/saved/       Trained model artifacts (after training)
+  data/sequences/     Training data (206 samples, 5 phrases)
+
+════════════════════════════════════════════════════════════════════════════════
+                        RECOGNIZED ISL PHRASES (5)
+════════════════════════════════════════════════════════════════════════════════
+
+The model recognizes these phrases:
+  1. "Hi my name is Reet"
+  2. "How are you"
+  3. "I am from Delhi"
+  4. "I like coffee"
+  5. "What do you like"
+
+════════════════════════════════════════════════════════════════════════════════
+                            NEXT STEPS
+════════════════════════════════════════════════════════════════════════════════
+
+To transfer to another machine:
+  → Read DEPLOYMENT.md (has copy-paste commands)
+
+To collect more training data:
+  → python src/data_collection/collect_sequences.py
+
+To train a fresh model:
+  → python src/training/train_sequence_model.py
+
+To troubleshoot:
+  → Check README.md or DEPLOYMENT.md for common issues
+
+════════════════════════════════════════════════════════════════════════════════
